@@ -70,6 +70,12 @@ x-cloudflared: &cloudflared
   # to the other connector) and waits for the ones in flight, up to its
   # own 30 s grace period: let it, where Docker's default kills at 10 s.
   stop_grace_period: 40s
+  # At the server's shutdown (devopsy-cli's docs/servers.md, Shutdown):
+  # the connectors stop first, above Traefik's 100, so the requests in
+  # flight end while Traefik still serves them, and start last, once
+  # Traefik and the sites are back.
+  labels:
+    - devopsy.shutdown.priority=200
   # The `tunnel` network alone, Traefik's: the connectors reach Traefik
   # and the Internet through it, and nothing on the server needs to reach
   # them, so no network of this project's own (no `default`).
