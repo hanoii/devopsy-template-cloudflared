@@ -106,6 +106,7 @@ devopsy-template-cloudflared is a Cloudflare Tunnel's connectors for a [devopsy-
 - One instance per Cloudflare account (`instances: true`): a tunnel belongs to an account, not to a zone or a server, and a proxied CNAME to `<id>.cfargotunnel.com` works only from a zone of the tunnel's own account.
 - A second account is a second target (`cloudflared/<instance>/prod`, its own compose project and `shared/.env`), never a second service or an override block, and the token stays in its account's instance.
 - No `devopsy.role`, since several instances hold none and nothing imports from a tunnel.
+- `devopsy.shutdown.priority=200` on both connectors, above the Traefik template's 100: at a server's shutdown they stop first, their requests in flight ending while Traefik still serves them, and they start last.
 - No Traefik labels and no `devopsy.import` of the base domain: nothing routes to this project.
 - The token is the one setting and the one secret, `PROXY_TUNNEL_TOKEN` (the proxy's contract, `PROXY_*`), required (`${...:?}`, so a release fails before it goes live while it is unset, with its `--vars set` line), listed in `secrets:`; it lets a connector run that tunnel and nothing else.
 - Everything about the tunnel but the token (its routes, the hostname) is in the Cloudflare dashboard, where the token is also rotated; `reload: deploy` applies a new one, connectors recreated one at a time.
